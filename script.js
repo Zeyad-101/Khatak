@@ -1,43 +1,3 @@
-// ---------- Station data (English name, Arabic name) ----------
-const LINE1 = [
-  ["Helwan","حلوان"],["Ain Helwan","عين حلوان"],["Helwan University","جامعة حلوان"],
-  ["Wadi Hof","وادي حوف"],["Hadayek Helwan","حدائق حلوان"],["El-Maasara","المعصرة"],
-  ["Tora El-Asmant","طرة الأسمنت"],["Kozzika","كوتسيكا"],["Tora El-Balad","طرة البلد"],
-  ["Sakanat El-Maadi","ثكنات المعادي"],["Maadi","المعادي"],["Hadayek El-Maadi","حدائق المعادي"],
-  ["Dar El-Salam","دار السلام"],["El-Zahraa","الزهراء"],["Mar Girgis","مار جرجس"],
-  ["El-Malek El-Saleh","الملك الصالح"],["Al-Sayeda Zeinab","السيدة زينب"],["Saad Zaghloul","سعد زغلول"],
-  ["Sadat","السادات"],["Nasser","جمال عبدالناصر"],["Orabi","عرابي"],["Al-Shohadaa","الشهداء"],
-  ["Ghamra","غمرة"],["El-Demerdash","الدمرداش"],["Manshiet El-Sadr","منشية الصدر"],
-  ["Kobri El-Qobba","كوبري القبة"],["Hammamat El-Qobba","حمامات القبة"],["Saray El-Qobba","ساراي القبة"],
-  ["Hadayeq El-Zaitoun","حدائق الزيتون"],["Helmeyet El-Zaitoun","حلمية الزيتون"],["El-Matareyya","المطرية"],
-  ["Ain Shams","عين شمس"],["Ezbet El-Nakhl","عزبة النخل"],["El-Marg","المرج"],["New El-Marg","المرج الجديدة"]
-];
-const LINE2 = [
-  ["El-Mounib","المنيب"],["Sakiat Mekky","ساقية مكي"],["Omm El-Masryeen","أم المصريين"],
-  ["El Giza","الجيزة"],["Faisal","فيصل"],["Cairo University","جامعة القاهرة"],
-  ["El Bohoth","البحوث"],["Dokki","الدقي"],["Opera","الأوبرا"],["Sadat","السادات"],
-  ["Mohamed Naguib","محمد نجيب"],["Attaba","العتبة"],["Al-Shohadaa","الشهداء"],["Masarra","مسرة"],
-  ["Road El-Farag","روض الفرج"],["St. Teresa","سانتا تريزا"],["Khalafawy","الخلفاوي"],
-  ["Mezallat","المظلات"],["Kolleyyet El-Zeraa","كلية الزراعة"],["Shubra El-Kheima","شبرا الخيمة"]
-];
-const LINE3_TRUNK = [
-  ["Adly Mansour","عدلي منصور"],["El Haykestep","الهايكستب"],["Omar Ibn El-Khattab","عمر بن الخطاب"],
-  ["Qobaa","قباء"],["Hesham Barakat","هشام بركات"],["El-Nozha","النزهة"],["Nadi El-Shams","نادي الشمس"],
-  ["Alf Maskan","ألف مسكن"],["Heliopolis Square","ميدان هليوبوليس"],["Haroun","هارون"],
-  ["Al-Ahram","الأهرام"],["Koleyet El-Banat","كلية البنات"],["Stadium","الإستاد"],["Fair Zone","أرض المعارض"],
-  ["Abbassia","العباسية"],["Abdou Pasha","عبده باشا"],["El Geish","الجيش"],["Bab El Shaaria","باب الشعرية"],
-  ["Attaba","العتبة"],["Nasser","جمال عبدالناصر"],["Maspero","ماسبيرو"],["Safaa Hegazy","صفاء حجازي"],
-  ["Kit Kat","الكيت كات"]
-];
-const LINE3_BRANCH_A = [
-  ["Sudan","السودان"],["Imbaba","إمبابة"],["El-Bohy","البوهي"],["El-Qawmia","القومية"],
-  ["Ring Road","الطريق الدائري"],["Rod al-Farag Corridor","محور روض الفرج"]
-];
-const LINE3_BRANCH_B = [
-  ["Tawfikia","التوفيقية"],["Wadi El Nile","وادي النيل"],["Gamat El Dowal","جامعة الدول العربية"],
-  ["Boulak El Dakrour","بولاق الدكرور"],["Cairo University","جامعة القاهرة"]
-];
-
 // ---------- Monorail data (separate system: East Nile is operating, West Nile is not yet open) ----------
 // Each entry: [English name, Arabic name, English area, Arabic area, interchange-or-null]
 const MONO_EAST = [
@@ -78,60 +38,10 @@ const MONO_WEST = [
   ["Wadi El Nile","وادي النيل","Mohandessin","المهندسين",{en:"Metro Line 3",ar:"الخط الثالث بالمترو"}]
 ];
 
-// ---------- Build graph ----------
-const arabicOf = {};
-[LINE1, LINE2, LINE3_TRUNK, LINE3_BRANCH_A, LINE3_BRANCH_B].forEach(list=>{
-  list.forEach(([en,ar])=>{ arabicOf[en]=ar; });
-});
-const englishOf = {};
-Object.entries(arabicOf).forEach(([en,ar])=>{ englishOf[ar]=en; });
-
 let LANG = "en";
 function displayName(en){ return LANG === "ar" ? (arabicOf[en] || en) : en; }
 
-const graph = {};
-function ensure(name){ if(!graph[name]) graph[name]=[]; }
-function addEdge(a,b,line){ ensure(a); ensure(b); graph[a].push({to:b, line}); graph[b].push({to:a, line}); }
-function addChain(list, line){ for(let i=0;i<list.length-1;i++){ addEdge(list[i][0], list[i+1][0], line); } }
-addChain(LINE1, "L1");
-addChain(LINE2, "L2");
-addChain(LINE3_TRUNK, "L3");
-addEdge(LINE3_TRUNK[LINE3_TRUNK.length-1][0], LINE3_BRANCH_A[0][0], "L3");
-addChain(LINE3_BRANCH_A, "L3");
-addEdge(LINE3_TRUNK[LINE3_TRUNK.length-1][0], LINE3_BRANCH_B[0][0], "L3");
-addChain(LINE3_BRANCH_B, "L3");
 
-const linesOf = {};
-function markLine(list, line){ list.forEach(([en])=>{ linesOf[en]=linesOf[en]||new Set(); linesOf[en].add(line); }); }
-markLine(LINE1,"L1"); markLine(LINE2,"L2");
-markLine(LINE3_TRUNK,"L3"); markLine(LINE3_BRANCH_A,"L3"); markLine(LINE3_BRANCH_B,"L3");
-
-const STATION_NAMES = Object.keys(graph).sort((a,b)=>a.localeCompare(b));
-
-function shortestPath(start, end){
-  if(start===end) return {path:[start], lines:[]};
-  const visited = new Set([start]);
-  const prev = {};
-  const queue = [start];
-  let qi = 0;
-  while(qi < queue.length){
-    const cur = queue[qi++];
-    for(const edge of graph[cur]){
-      if(!visited.has(edge.to)){
-        visited.add(edge.to);
-        prev[edge.to] = {from:cur, line:edge.line};
-        if(edge.to === end){
-          const path = [end]; const lines = []; let node = end;
-          while(node !== start){ const p = prev[node]; lines.unshift(p.line); path.unshift(p.from); node = p.from; }
-          return {path, lines};
-        }
-        queue.push(edge.to);
-      }
-    }
-  }
-  return null;
-}
-function fareFor(stops){ if(stops<=9) return 10; if(stops<=16) return 12; if(stops<=23) return 15; return 20; }
 const I18N = {
   en: {
     subtitle: "Cairo Metro Route Board",
@@ -141,7 +51,7 @@ const I18N = {
     toLabel: "TO",
     placeholder: "Type a station…",
     goBtn: "FIND ROUTE ▶",
-    browseEyebrow: "BROWSE ALL 89 STATIONS",
+    browseEyebrow: "BROWSE ALL 84 STATIONS",
     tabMap: "MAP",
     tabList: "LIST",
     hint: 'Tap a station to set <b>A (from)</b>, tap another for <b>B (to)</b>.',
@@ -187,7 +97,7 @@ const I18N = {
     toLabel: "إلى",
     placeholder: "اكتب اسم المحطة…",
     goBtn: "ابحث عن الرحلة ▶",
-    browseEyebrow: "تصفح كل الـ89 محطة",
+    browseEyebrow: "تصفح كل الـ84 محطة",
     tabMap: "الخريطة",
     tabList: "القائمة",
     hint: 'اضغط على محطة لتحديدها كـ <b>A (البداية)</b>، واضغط على محطة تانية لـ <b>B (الوجهة)</b>.',
@@ -234,17 +144,6 @@ function stopsText(n){
   }
   return `${n} stop${n===1?"":"s"}`;
 }
-function buildSegments(path, lines){
-  const segs = []; let segStart = 0;
-  for(let i=1;i<=lines.length;i++){
-    if(i===lines.length || lines[i]!==lines[i-1]){
-      segs.push({ line: lines[segStart], from: path[segStart], to: path[i], stops: i - segStart });
-      segStart = i;
-    }
-  }
-  return segs;
-}
-
 // ---------- Rush hour ----------
 const RUSH_MESSAGES = [
   { ar: "دلوقتي وقت الزحمة الرسمي… لو حد قالك في مكان تقف فيه في العربية يبقى بيهزر معاك.",

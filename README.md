@@ -19,7 +19,7 @@ Live board styling: the fare, stop count, and change count render on an amber LE
 
 ## ✨ Features
 
-- Route lookup between any two Cairo Metro stations, computed with a shortest-path search over the actual line network (Line 1, Line 2, and Line 3 including its two branches at Kit Kat)
+- Route lookup between any two Cairo Metro stations, computed with a search for the fewest stops, then the fewest changes, over the actual line network (Line 1, Line 2, and Line 3 including its two branches at Kit Kat)
 - Fare estimate based on the current Cairo Metro pricing tiers (by number of stations crossed)
 - Rush-hour detection using the real Cairo clock, with a short Egyptian-Arabic line on the state of the ride
 - Interactive line map: tap a station on any line to set it as your start or end point
@@ -38,14 +38,16 @@ Plain HTML, CSS, and JavaScript. No bundler, no package manager, no framework. F
 .
 ├── index.html      Markup and page structure
 ├── style.css       All styling, including the RTL and dark-board theme
-├── script.js       Station data, routing logic, and UI behavior
+├── metro.js        Station data, route finding, and fares
+├── script.js       UI behavior, translations, and the Monorail tab
+├── tests/          Route and fare tests
 ├── logo.png        Site logo, used in the header and masthead
 └── favicon.png     Browser tab icon
 ```
 
 ## 📊 Data and accuracy
 
-Station and line data reflects the Cairo Metro network as currently operating (Lines 1 through 3, 89 stations). Fares follow the Ministry of Transport's published tiers. The Monorail section is split into what is actually running (East Nile) and what is still under construction (West Nile); no fare is shown for the West Nile line since none has been announced yet.
+Station and line data reflects the Cairo Metro network as currently operating (Lines 1 through 3, 84 stations, five of them interchanges). Fares follow the Ministry of Transport's published tiers. The Monorail section is split into what is actually running (East Nile) and what is still under construction (West Nile); no fare is shown for the West Nile line since none has been announced yet.
 
 Distances are counted in station-stops, not kilometers, so treat the fare and stop counts as close estimates rather than an official reading.
 
@@ -55,6 +57,14 @@ No install step. Open `index.html` directly in a browser, or serve the folder wi
 
 ```
 npx serve .
+```
+
+## 🧪 Tests
+
+The tests cover the network, the routes, and the fares. They need Node 18 or newer and nothing else:
+
+```
+node --test
 ```
 
 ## ☁️ Deploying on Vercel
